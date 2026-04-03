@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MarketForge — Ecommerce Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--surface:#13131a;--surface2:#1c1c27;--border:#2a2a3d;
+  --accent:#7c5cfc;--accent2:#fc5c7d;--dhl:#ffcc00;--fedex:#4d148c;
+  --text:#f0f0ff;--muted:#8888aa;--green:#4ade80;--red:#f87171;--amber:#fbbf24;
+  --font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden}
+
+/* ── NAV ── */
+.top-nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;gap:1rem}
+.logo{font-family:var(--font-head);font-weight:800;font-size:1.4rem;letter-spacing:-.03em;white-space:nowrap}
+.logo span{color:var(--accent)}
+.nav-tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:4px}
+.nav-tab{padding:6px 18px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:all .2s;border:none;background:none;font-family:var(--font-body)}
+.nav-tab.active{background:var(--accent);color:#fff}
+.nav-tab:hover:not(.active){color:var(--text);background:var(--surface2)}
+.cart-btn{position:relative;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:7px 14px;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text);white-space:nowrap;font-family:var(--font-body)}
+.cart-count{position:absolute;top:-6px;right:-6px;background:var(--accent2);color:#fff;border-radius:50%;width:18px;height:18px;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:700}
+
+/* ── VIEWS ── */
+.view{display:none}
+.view.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── BUTTONS ── */
+.btn{padding:9px 20px;border-radius:10px;border:none;cursor:pointer;font-family:var(--font-body);font-weight:500;font-size:14px;transition:all .2s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#6b4de6;transform:translateY(-1px)}
+.btn-sm{padding:6px 14px;font-size:12px}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ── BUYER ── */
+.buyer-hero{padding:3rem 2rem 2rem;text-align:center}
+.buyer-hero h1{font-family:var(--font-head);font-size:clamp(2rem,5vw,3.2rem);font-weight:800;line-height:1.1;margin-bottom:.75rem}
+.buyer-hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.buyer-hero p{color:var(--muted);font-size:1rem;max-width:480px;margin:0 auto 1.5rem}
+.search-bar{display:flex;gap:8px;max-width:480px;margin:0 auto}
+.search-bar input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 16px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none}
+.search-bar input:focus{border-color:var(--accent)}
+.buyer-tabs{padding:.75rem 2rem;display:flex;gap:8px;border-bottom:1px solid var(--border)}
+.chip{padding:5px 14px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:12px;cursor:pointer;transition:all .15s;font-family:var(--font-body)}
+.chip.active{background:rgba(124,92,252,.15);border-color:var(--accent);color:var(--accent)}
+
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1.25rem;padding:1.5rem 2rem}
+.product-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:all .25s;cursor:pointer}
+.product-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 8px 32px rgba(124,92,252,.15)}
+.product-img{width:100%;height:160px;display:flex;align-items:center;justify-content:center;font-size:4rem;background:var(--surface2)}
+.product-info{padding:1rem}
+.product-name{font-family:var(--font-head);font-weight:700;font-size:.9rem;margin-bottom:4px}
+.product-vendor{font-size:11px;color:var(--muted);margin-bottom:8px}
+.product-bottom{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.product-price{font-size:1.05rem;font-weight:600;color:var(--accent)}
+.badge{font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600}
+.badge-green{background:rgba(74,222,128,.15);color:var(--green)}
+.badge-red{background:rgba(248,113,113,.15);color:var(--red)}
+.badge-amber{background:rgba(251,191,36,.15);color:var(--amber)}
+.carrier-tag{font-size:9px;padding:2px 6px;border-radius:4px;font-weight:700}
+.dhl-tag{background:var(--dhl);color:#000}
+.fedex-tag{background:var(--fedex);color:#fff}
+
+/* ── ORDERS ── */
+.orders-wrap{padding:2rem}
+.section-title{font-family:var(--font-head);font-size:1.4rem;font-weight:700;margin-bottom:1.25rem}
+.order-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:.75rem;display:flex;gap:1rem;align-items:center;transition:border-color .2s}
+.order-card:hover{border-color:var(--border)}
+.order-emoji{font-size:2.2rem;width:52px;height:52px;background:var(--surface2);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.order-id{font-size:10px;font-weight:700;color:var(--muted);font-family:monospace;margin-bottom:2px}
+.order-name{font-size:13px;font-weight:600;margin-bottom:3px}
+.order-track{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.track-bar{width:90px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:6px}
+.track-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(6px)}
+.modal-overlay.hidden{display:none}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+.modal-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-family:var(--font-head);font-weight:700}
+.modal-close{background:var(--surface2);border:1px solid var(--border);border-radius:8px;width:30px;height:30px;cursor:pointer;color:var(--muted);font-size:14px;display:flex;align-items:center;justify-content:center}
+.modal-body{padding:1.5rem;display:flex;flex-direction:column;gap:1rem}
+.modal-product-hero{display:flex;gap:1rem;align-items:center}
+.modal-emoji{font-size:3.5rem;background:var(--surface2);border-radius:12px;width:72px;height:72px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.carrier-btns{display:flex;gap:8px;flex-wrap:wrap}
+.shipping-options{display:flex;flex-direction:column;gap:8px}
+.shipping-opt{display:flex;align-items:center;gap:12px;padding:11px;border-radius:10px;border:2px solid var(--border);cursor:pointer;transition:all .2s}
+.shipping-opt.selected{border-color:var(--accent);background:rgba(124,92,252,.08)}
+.shipping-logo{font-size:10px;font-weight:800;padding:4px 8px;border-radius:5px;min-width:48px;text-align:center}
+.dhl-logo{background:var(--dhl);color:#000}
+.fedex-logo{background:var(--fedex);color:#fff}
+.ship-info{flex:1}
+.ship-name{font-size:13px;font-weight:600}
+.ship-eta{font-size:11px;color:var(--muted)}
+.ship-price{font-weight:600;font-size:14px;color:var(--accent)}
+.qty-row{display:flex;align-items:center;gap:12px}
+.qty-ctrl{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:4px 8px}
+.qty-btn{background:none;border:none;color:var(--text);font-size:1.1rem;cursor:pointer;width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-family:var(--font-body)}
+.qty-btn:hover{background:var(--border)}
+.qty-val{font-weight:600;min-width:22px;text-align:center;font-size:14px}
+.total-row{display:flex;align-items:center;justify-content:space-between;padding:12px;background:var(--surface2);border-radius:10px}
+
+/* ── CART ── */
+.cart-sidebar{position:fixed;right:0;top:0;bottom:0;width:340px;background:var(--surface);border-left:1px solid var(--border);z-index:150;transform:translateX(100%);transition:transform .3s;display:flex;flex-direction:column}
+.cart-sidebar.open{transform:translateX(0)}
+.cart-top{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.cart-top h3{font-family:var(--font-head);font-weight:700}
+.cart-items{flex:1;overflow-y:auto;padding:1rem}
+.cart-item{display:flex;gap:10px;padding:10px;background:var(--surface2);border-radius:10px;margin-bottom:8px;align-items:flex-start}
+.cart-item-emoji{font-size:1.8rem;width:44px;height:44px;background:var(--bg);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cart-item-info{flex:1;min-width:0}
+.cart-item-name{font-size:12px;font-weight:600;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cart-item-sub{font-size:10px;color:var(--muted);margin-bottom:3px;display:flex;align-items:center;gap:4px}
+.cart-item-price{font-size:12px;font-weight:600;color:var(--accent)}
+.cart-footer{padding:1.5rem;border-top:1px solid var(--border)}
+.cart-total-row{display:flex;justify-content:space-between;margin-bottom:1rem;align-items:baseline}
+.cart-total-label{color:var(--muted);font-size:13px}
+.cart-total-val{font-weight:700;font-size:1.2rem}
+.btn-checkout{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:12px;border-radius:12px;border:none;cursor:pointer;font-family:var(--font-head);font-size:.95rem;font-weight:700;letter-spacing:.02em;transition:opacity .2s}
+.btn-checkout:hover{opacity:.9}
+.empty-cart{text-align:center;padding:3rem 1rem;color:var(--muted)}
+.empty-cart div{font-size:3rem;margin-bottom:.5rem}
+
+/* ── VENDOR ── */
+.vendor-layout{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - 57px)}
+.vendor-sidebar{background:var(--surface);border-right:1px solid var(--border);padding:1.25rem .75rem}
+.vendor-sidebar-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:0 10px 10px;font-weight:600}
+.vendor-nav-item{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:3px;transition:all .2s;user-select:none}
+.vendor-nav-item.active,.vendor-nav-item:hover{background:rgba(124,92,252,.1);color:var(--text)}
+.vendor-nav-item.active{color:var(--accent)}
+.vendor-main{padding:1.75rem;overflow-y:auto}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.75rem}
+.stat-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:1.1rem}
+.stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.stat-value{font-family:var(--font-head);font-size:1.7rem;font-weight:700}
+.stat-change{font-size:11px;margin-top:4px}
+.stat-up{color:var(--green)}
+.stat-down{color:var(--red)}
+
+.vendor-table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.vtable-head{padding:.85rem 1.25rem;font-family:var(--font-head);font-weight:700;font-size:.9rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.vtable-cols{display:grid;grid-template-columns:100px 1fr 60px 110px 110px 90px;gap:8px;padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border);font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.vtable-row{display:grid;grid-template-columns:100px 1fr 60px 110px 110px 90px;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);font-size:12px;align-items:center;transition:background .15s}
+.vtable-row:last-child{border-bottom:none}
+.vtable-row:hover{background:var(--surface2)}
+
+.form-section{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:1.5rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.form-input{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none;transition:border-color .2s}
+.form-input:focus{border-color:var(--accent)}
+.form-input option{background:var(--surface)}
+
+/* ── GOD VIEW ── */
+.god-header{padding:1.25rem 2rem .5rem;display:flex;align-items:center;gap:12px}
+.god-header h2{font-family:var(--font-head);font-size:1.5rem;font-weight:800}
+.live-dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 6px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.god-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;padding:0 2rem 2rem}
+.god-full{grid-column:1/-1}
+.god-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.god-card-header{padding:.9rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.god-card-title{font-family:var(--font-head);font-weight:700;font-size:.9rem}
+.god-metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:1.25rem}
+.god-metric{background:var(--surface2);border-radius:10px;padding:12px;text-align:center}
+.god-metric-val{font-family:var(--font-head);font-size:1.4rem;font-weight:700;margin-bottom:2px}
+.god-metric-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.stream-box{padding:.75rem 1.25rem;max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.stream-item{display:flex;gap:10px;padding:9px 10px;background:var(--surface2);border-radius:8px;font-size:12px;border-left:3px solid var(--border);opacity:0;transform:translateY(-6px);transition:all .3s}
+.stream-item.show{opacity:1;transform:translateY(0)}
+.stream-item.dhl{border-left-color:var(--dhl)}
+.stream-item.fedex{border-left-color:var(--fedex)}
+.stream-time{color:var(--muted);font-size:10px;font-family:monospace;white-space:nowrap;margin-top:1px}
+.stream-text{flex:1;line-height:1.5;color:var(--muted)}
+.stream-text strong{color:var(--text)}
+.gtable{width:100%}
+.gtable th{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:8px 12px;text-align:left;background:var(--surface2);border-bottom:1px solid var(--border);font-weight:600}
+.gtable td{padding:9px 12px;font-size:12px;border-bottom:1px solid var(--border)}
+.gtable tr:last-child td{border:none}
+.gtable tbody tr:hover td{background:var(--surface2)}
+.risk-bar{height:5px;border-radius:3px;background:var(--border);overflow:hidden;width:70px;display:inline-block}
+.risk-fill{height:100%;border-radius:3px}
+.scrollable{max-height:240px;overflow-y:auto}
+.filter-bar{padding:.65rem 1.25rem;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.monospace{font-family:monospace;font-size:10px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <div class="logo">market<span>forge</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchView('buyer',this)">🛍 Buyer</button>
+    <button class="nav-tab" onclick="switchView('vendor',this)">📦 Vendor</button>
+    <button class="nav-tab" onclick="switchView('god',this)">👁 God View</button>
+  </div>
+  <button class="cart-btn" onclick="toggleCart()">
+    🛒 Cart <span class="cart-count" id="cartCount">0</span>
+  </button>
+</nav>
+
+<!-- ══════════ BUYER VIEW ══════════ -->
+<div class="view active" id="view-buyer">
+  <div class="buyer-hero">
+    <h1>Shop <em>smarter</em>,<br>ship faster</h1>
+    <p>Curated products from verified vendors. Choose DHL or FedEx at checkout.</p>
+    <div class="search-bar">
+      <input type="text" placeholder="Search products, brands, categories…" id="searchInput" oninput="filterProducts()">
+      <button class="btn btn-primary">Search</button>
+    </div>
+  </div>
+  <div class="buyer-tabs">
+    <div class="chip active" onclick="buyerTab(this,'shop')">🏪 Shop</div>
+    <div class="chip" onclick="buyerTab(this,'orders')">📬 My Orders</div>
+  </div>
+  <div id="shopPane">
+    <div class="products-grid" id="productsGrid"></div>
+  </div>
+  <div id="ordersPane" style="display:none">
+    <div class="orders-wrap">
+      <div class="section-title">Your Orders</div>
+      <div id="ordersList"><p style="color:var(--muted);font-size:14px">No orders yet. Start shopping!</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ VENDOR VIEW ══════════ -->
+<div class="view" id="view-vendor">
+  <div class="vendor-layout">
+    <aside class="vendor-sidebar">
+      <div class="vendor-sidebar-label">Vendor Panel</div>
+      <div class="vendor-nav-item active" onclick="vendorTab(this,'vdash')">📊 Dashboard</div>
+      <div class="vendor-nav-item" onclick="vendorTab(this,'vorders')">📋 Orders</div>
+      <div class="vendor-nav-item" onclick="vendorTab(this,'vproducts')">🏷 Products</div>
+      <div class="vendor-nav-item" onclick="vendorTab(this,'vshipping')">🚚 Shipping</div>
+    </aside>
+    <main class="vendor-main">
+
+      <!-- Dashboard -->
+      <div id="vdash">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Revenue</div><div class="stat-value" id="vRev">$0</div><div class="stat-change stat-up">↑ 18.4% this month</div></div>
+          <div class="stat-card"><div class="stat-label">Orders</div><div class="stat-value" id="vOrd">0</div><div class="stat-change stat-up">↑ Active</div></div>
+          <div class="stat-card"><div class="stat-label">Products</div><div class="stat-value" id="vProd">0</div><div class="stat-change stat-up">Catalogue</div></div>
+          <div class="stat-card"><div class="stat-label">DHL / FedEx</div><div class="stat-value" id="vSplit" style="font-size:1.2rem">— / —</div><div class="stat-change stat-up">Shipment split</div></div>
+        </div>
+        <div class="vendor-table-wrap">
+          <div class="vtable-head">Recent Orders</div>
+          <div id="vDashTable"></div>
+        </div>
+      </div>
+
+      <!-- Orders -->
+      <div id="vorders" style="display:none">
+        <div class="section-title">All Orders</div>
+        <div class="vendor-table-wrap"><div id="vAllOrders"></div></div>
+      </div>
+
+      <!-- Products -->
+      <div id="vproducts" style="display:none">
+        <div class="section-title">Add Product</div>
+        <div class="form-section">
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Product Name</label><input class="form-input" id="pName" placeholder="e.g. Wireless Earbuds"></div>
+            <div class="form-group"><label class="form-label">Price (USD)</label><input class="form-input" id="pPrice" type="number" step="0.01" placeholder="49.99"></div>
+            <div class="form-group"><label class="form-label">Category</label>
+              <select class="form-input" id="pCat"><option>Electronics</option><option>Beauty</option><option>Fashion</option><option>Home</option><option>Sports</option></select>
+            </div>
+            <div class="form-group"><label class="form-label">Stock</label><input class="form-input" id="pStock" type="number" placeholder="100"></div>
+            <div class="form-group"><label class="form-label">Emoji Icon</label><input class="form-input" id="pEmoji" placeholder="📱" maxlength="4"></div>
+            <div class="form-group"><label class="form-label">Available Carriers</label>
+              <select class="form-input" id="pShipping"><option value="Both">Both DHL &amp; FedEx</option><option value="DHL only">DHL only</option><option value="FedEx only">FedEx only</option></select>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="addProduct()">+ Add Product</button>
+        </div>
+        <div style="margin-top:1.5rem">
+          <div class="section-title" style="font-size:1rem;margin-bottom:1rem">Your Products</div>
+          <div id="vProductList"></div>
+        </div>
+      </div>
+
+      <!-- Shipping Config -->
+      <div id="vshipping" style="display:none">
+        <div class="section-title">Shipping Configuration</div>
+        <div style="display:grid;gap:1rem">
+          <div class="god-card">
+            <div class="god-card-header"><span class="god-card-title" style="color:var(--dhl)">⚡ DHL Express Integration</span><span class="badge badge-green">● Active</span></div>
+            <div style="padding:1.25rem;display:grid;gap:10px;font-size:13px">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                <div style="background:var(--surface2);border-radius:10px;padding:12px">
+                  <div style="font-size:10px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em">Account ID</div>
+                  <div class="monospace" style="font-size:13px">DHL-VND-00124</div>
+                </div>
+                <div style="background:var(--surface2);border-radius:10px;padding:12px">
+                  <div style="font-size:10px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em">Coverage</div>
+                  <div style="font-size:13px;font-weight:500">220+ countries</div>
+                </div>
+              </div>
+              <table style="width:100%;border-collapse:collapse;font-size:13px">
+                <thead><tr><th style="text-align:left;padding:6px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.04em">Service</th><th style="text-align:left;padding:6px;color:var(--muted);font-size:10px">Transit</th><th style="text-align:right;padding:6px;color:var(--muted);font-size:10px">Rate</th></tr></thead>
+                <tbody>
+                  <tr><td style="padding:6px">Standard</td><td style="padding:6px;color:var(--muted)">3–5 days</td><td style="padding:6px;text-align:right;color:var(--accent);font-weight:600">$8.99</td></tr>
+                  <tr><td style="padding:6px">Express</td><td style="padding:6px;color:var(--muted)">1–2 days</td><td style="padding:6px;text-align:right;color:var(--accent);font-weight:600">$19.99</td></tr>
+                  <tr><td style="padding:6px">Overnight</td><td style="padding:6px;color:var(--muted)">Next day</td><td style="padding:6px;text-align:right;color:var(--accent);font-weight:600">$34.99</td></tr>
+                </tbody>
+              </table>
+              <div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm">Edit Rates</button><button class="btn btn-ghost btn-sm">View Tracking API</button></div>
+            </div>
+          </div>
+          <div class="god-card">
+            <div class="god-card-header"><span class="god-card-title" style="color:#ff6200">📦 FedEx Integration</span><span class="badge badge-green">● Active</span></div>
+            <div style="padding:1.25rem;display:grid;gap:10px;font-size:13px">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                <div style="background:var(--surface2);border-radius:10px;padding:12px">
+                  <div style="font-size:10px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em">Account ID</div>
+                  <div class="monospace" style="font-size:13px">FDX-VND-88341</div>
+                </div>
+                <div style="background:var(--surface2);border-radius:10px;padding:12px">
+                  <div style="font-size:10px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em">Coverage</div>
+                  <div style="font-size:13px;font-weight:500">200+ countries</div>
+                </div>
+              </div>
+              <table style="width:100%;border-collapse:collapse;font-size:13px">
+                <thead><tr><th style="text-align:left;padding:6px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.04em">Service</th><th style="text-align:left;padding:6px;color:var(--muted);font-size:10px">Transit</th><th style="text-align:right;padding:6px;color:var(--muted);font-size:10px">Rate</th></tr></thead>
+                <tbody>
+                  <tr><td style="padding:6px">Ground</td><td style="padding:6px;color:var(--muted)">5–7 days</td><td style="padding:6px;text-align:right;color:var(--accent);font-weight:600">$6.99</td></tr>
+                  <tr><td style="padding:6px">2Day</td><td style="padding:6px;color:var(--muted)">2 days</td><td style="padding:6px;text-align:right;color:var(--accent);font-weight:600">$16.99</td></tr>
+                  <tr><td style="padding:6px">Overnight</td><td style="padding:6px;color:var(--muted)">Next day</td><td style="padding:6px;text-align:right;color:var(--accent);font-weight:600">$29.99</td></tr>
+                </tbody>
+              </table>
+              <div style="display:flex;gap:8px"><button class="btn btn-ghost btn-sm">Edit Rates</button><button class="btn btn-ghost btn-sm">View Tracking API</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ══════════ GOD VIEW ══════════ -->
+<div class="view" id="view-god">
+  <div class="god-header">
+    <h2>God View</h2>
+    <div class="live-dot"></div>
+    <span style="font-size:11px;color:var(--muted)">Live Platform Intelligence</span>
+    <span style="margin-left:auto;font-size:11px;color:var(--muted);font-family:monospace" id="godClock">—</span>
+  </div>
+  <div class="god-grid">
+
+    <!-- Platform Metrics -->
+    <div class="god-card god-full">
+      <div class="god-card-header"><span class="god-card-title">Platform Overview</span></div>
+      <div class="god-metrics">
+        <div class="god-metric"><div class="god-metric-val" id="gGMV">$0</div><div class="god-metric-label">Total GMV</div></div>
+        <div class="god-metric"><div class="god-metric-val" id="gOrders">0</div><div class="god-metric-label">Orders</div></div>
+        <div class="god-metric"><div class="god-metric-val" id="gVendors">5</div><div class="god-metric-label">Vendors</div></div>
+        <div class="god-metric"><div class="god-metric-val" id="gBuyers">0</div><div class="god-metric-label">Buyers</div></div>
+        <div class="god-metric"><div class="god-metric-val" id="gDHL" style="color:var(--dhl)">0</div><div class="god-metric-label">DHL Shipments</div></div>
+        <div class="god-metric"><div class="god-metric-val" id="gFedEx" style="color:#a78bfa">0</div><div class="god-metric-label">FedEx Shipments</div></div>
+      </div>
+    </div>
+
+    <!-- Live Stream -->
+    <div class="god-card">
+      <div class="god-card-header"><span class="god-card-title">Live Event Stream</span><div class="live-dot"></div></div>
+      <div class="stream-box" id="shipmentStream">
+        <div style="padding:1rem;color:var(--muted);font-size:12px;text-align:center">Awaiting shipment events…</div>
+      </div>
+    </div>
+
+    <!-- Vendor Performance -->
+    <div class="god-card">
+      <div class="god-card-header"><span class="god-card-title">Vendor Performance</span></div>
+      <div class="scrollable">
+        <table class="gtable" id="godVendorTable">
+          <thead><tr><th>Vendor</th><th>Orders</th><th>Revenue</th><th>DHL/FedEx</th><th>Risk</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- All Orders -->
+    <div class="god-card god-full">
+      <div class="god-card-header"><span class="god-card-title">All Platform Orders</span></div>
+      <div class="filter-bar" id="godFilterBar">
+        <div class="chip active" onclick="godFilterOrders(this,'all')">All</div>
+        <div class="chip" onclick="godFilterOrders(this,'Pending')">Pending</div>
+        <div class="chip" onclick="godFilterOrders(this,'Processing')">Processing</div>
+        <div class="chip" onclick="godFilterOrders(this,'Shipped')">Shipped</div>
+        <div class="chip" onclick="godFilterOrders(this,'Delivered')">Delivered</div>
+        <div class="chip" onclick="godFilterOrders(this,'DHL')">DHL only</div>
+        <div class="chip" onclick="godFilterOrders(this,'FedEx')">FedEx only</div>
+      </div>
+      <div class="scrollable">
+        <table class="gtable" id="godOrdersTable">
+          <thead><tr><th>Order ID</th><th>Buyer</th><th>Product</th><th>Vendor</th><th>Carrier</th><th>Service</th><th>Status</th><th>Amount</th><th>Tracking #</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Product Modal -->
+<div class="modal-overlay hidden" id="productModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Product</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Cart Sidebar -->
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-top"><h3>🛒 Cart</h3><button class="modal-close" onclick="toggleCart()">✕</button></div>
+  <div class="cart-items" id="cartItemsDiv"></div>
+  <div class="cart-footer">
+    <div class="cart-total-row"><span class="cart-total-label">Total (incl. shipping)</span><span class="cart-total-val" id="cartTotal">$0.00</span></div>
+    <button class="btn-checkout" onclick="checkout()">Checkout →</button>
+  </div>
+</div>
+
+<script>
+// ═══ DATA ═══
+const SHIPPING = {
+  DHL: [
+    {name:'Standard (3–5 days)',price:8.99},
+    {name:'Express (1–2 days)',price:19.99},
+    {name:'Overnight',price:34.99}
+  ],
+  FedEx: [
+    {name:'Ground (5–7 days)',price:6.99},
+    {name:'2Day',price:16.99},
+    {name:'Overnight',price:29.99}
+  ]
+};
+
+let products = [
+  {id:1,name:'Pro Wireless Headphones',price:89.99,emoji:'🎧',vendor:'TechNova',vendorId:'v1',category:'Electronics',stock:45,shipping:'Both'},
+  {id:2,name:'Hydra Face Serum',price:42.00,emoji:'✨',vendor:'GlowLab',vendorId:'v2',category:'Beauty',stock:120,shipping:'DHL only'},
+  {id:3,name:'Running Shoes X9',price:129.99,emoji:'👟',vendor:'StrideGear',vendorId:'v3',category:'Sports',stock:30,shipping:'Both'},
+  {id:4,name:'Silk Blend Scarf',price:58.00,emoji:'🧣',vendor:'LuxeThreads',vendorId:'v4',category:'Fashion',stock:60,shipping:'FedEx only'},
+  {id:5,name:'Smart Desk Lamp',price:39.99,emoji:'💡',vendor:'TechNova',vendorId:'v1',category:'Electronics',stock:85,shipping:'Both'},
+  {id:6,name:'Matcha Kit Pro',price:24.50,emoji:'🍵',vendor:'ZenHome',vendorId:'v5',category:'Home',stock:200,shipping:'Both'},
+  {id:7,name:'Resistance Bands Set',price:19.99,emoji:'🏋️',vendor:'StrideGear',vendorId:'v3',category:'Sports',stock:150,shipping:'Both'},
+  {id:8,name:'Vitamin C Glow Cream',price:36.00,emoji:'🌟',vendor:'GlowLab',vendorId:'v2',category:'Beauty',stock:90,shipping:'DHL only'},
+];
+
+let vendors = [
+  {id:'v1',name:'TechNova',rev:0,orders:0,dhl:0,fedex:0,risk:12},
+  {id:'v2',name:'GlowLab',rev:0,orders:0,dhl:0,fedex:0,risk:5},
+  {id:'v3',name:'StrideGear',rev:0,orders:0,dhl:0,fedex:0,risk:8},
+  {id:'v4',name:'LuxeThreads',rev:0,orders:0,dhl:0,fedex:0,risk:22},
+  {id:'v5',name:'ZenHome',rev:0,orders:0,dhl:0,fedex:0,risk:3},
+];
+
+let cart = [];
+let orders = [];
+let nextId = 1001;
+
+// modal state
+let mPid=null, mQty=1, mCarrier='DHL', mShipOpt='Standard (3–5 days)';
+
+// ═══ INIT ═══
+function init(){
+  renderProducts(products);
+  seedOrders();
+  renderVendorDash();
+  renderVendorProductList();
+  updateCartUI();
+  setInterval(()=>{ document.getElementById('godClock').textContent = new Date().toLocaleTimeString(); }, 1000);
+  setInterval(liveStreamTick, 3800);
+}
+
+function genTrack(c){ return (c==='DHL'?'DHL':'FX')+Math.floor(Math.random()*9e9+1e9); }
+
+function seedOrders(){
+  const seed=[
+    {pid:1,carrier:'DHL',buyer:'Jordan K.',status:'Delivered',qty:1,ship:'Express (1–2 days)'},
+    {pid:3,carrier:'FedEx',buyer:'Alex M.',status:'Shipped',qty:1,ship:'2Day'},
+    {pid:5,carrier:'DHL',buyer:'Priya S.',status:'Processing',qty:2,ship:'Standard (3–5 days)'},
+    {pid:2,carrier:'DHL',buyer:'Lena W.',status:'Out for Delivery',qty:1,ship:'Express (1–2 days)'},
+    {pid:6,carrier:'FedEx',buyer:'Sam R.',status:'Delivered',qty:3,ship:'Ground (5–7 days)'},
+    {pid:4,carrier:'FedEx',buyer:'Yuki T.',status:'Pending',qty:1,ship:'Overnight'},
+  ];
+  seed.forEach(s=>{
+    const p=products.find(x=>x.id===s.pid);
+    const shipPrice=SHIPPING[s.carrier].find(x=>x.name===s.ship)?.price||0;
+    const o={id:'#MF-'+nextId++,product:p.name,emoji:p.emoji,price:+(p.price*s.qty+shipPrice).toFixed(2),qty:s.qty,carrier:s.carrier,ship:s.ship,status:s.status,buyer:s.buyer,vendor:p.vendor,vendorId:p.vendorId,track:genTrack(s.carrier)};
+    orders.push(o);
+    applyVendorStats(p.vendorId,o);
+  });
+}
+
+function applyVendorStats(vid,o){
+  const v=vendors.find(x=>x.id===vid);
+  if(!v)return;
+  v.orders++; v.rev+=o.price;
+  if(o.carrier==='DHL')v.dhl++; else v.fedex++;
+}
+
+// ═══ PRODUCTS ═══
+function renderProducts(list){
+  document.getElementById('productsGrid').innerHTML = list.length ? list.map(p=>`
+    <div class="product-card" onclick="openModal(${p.id})">
+      <div class="product-img">${p.emoji}</div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-vendor">${p.vendor} · ${p.category}</div>
+        <div class="product-bottom">
+          <span class="product-price">$${p.price.toFixed(2)}</span>
+          <span class="badge ${p.stock>50?'badge-green':p.stock>10?'badge-amber':'badge-red'}">${p.stock>50?'In Stock':p.stock>10?'Low Stock':'Almost Gone'}</span>
+        </div>
+        <div style="display:flex;gap:4px;margin-top:4px">
+          ${p.shipping==='Both'||p.shipping.includes('DHL')?'<span class="carrier-tag dhl-tag">DHL</span>':''}
+          ${p.shipping==='Both'||p.shipping.includes('FedEx')?'<span class="carrier-tag fedex-tag">FedEx</span>':''}
+        </div>
+      </div>
+    </div>`).join('') : '<p style="padding:2rem;color:var(--muted)">No products found.</p>';
+}
+
+function filterProducts(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  renderProducts(products.filter(p=>p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)||p.vendor.toLowerCase().includes(q)));
+}
+
+// ═══ MODAL ═══
+function openModal(id){
+  const p=products.find(x=>x.id===id); if(!p)return;
+  mPid=id; mQty=1;
+  mCarrier=(p.shipping==='FedEx only')?'FedEx':'DHL';
+  mShipOpt=SHIPPING[mCarrier][0].name;
+  document.getElementById('modalTitle').textContent=p.name;
+  renderModal(p);
+  document.getElementById('productModal').classList.remove('hidden');
+}
+function closeModal(){ document.getElementById('productModal').classList.add('hidden'); }
+
+function renderModal(p){
+  const canDHL=p.shipping==='Both'||p.shipping.includes('DHL');
+  const canFedEx=p.shipping==='Both'||p.shipping.includes('FedEx');
+  const opts=SHIPPING[mCarrier].map(o=>`
+    <div class="shipping-opt${o.name===mShipOpt?' selected':''}" onclick="selShipOpt('${o.name.replace(/'/g,'\\'')}')">
+      <span class="shipping-logo ${mCarrier==='DHL'?'dhl-logo':'fedex-logo'}">${mCarrier}</span>
+      <div class="ship-info"><div class="ship-name">${o.name}</div></div>
+      <span class="ship-price">+$${o.price.toFixed(2)}</span>
+    </div>`).join('');
+  const shipPrice=SHIPPING[mCarrier].find(x=>x.name===mShipOpt)?.price||0;
+  const total=(p.price*mQty+shipPrice).toFixed(2);
+  document.getElementById('modalBody').innerHTML=`
+    <div class="modal-product-hero">
+      <div class="modal-emoji">${p.emoji}</div>
+      <div>
+        <div style="font-family:var(--font-head);font-weight:700;font-size:1.05rem">${p.name}</div>
+        <div style="color:var(--muted);font-size:12px;margin:4px 0">${p.vendor} · ${p.category}</div>
+        <div style="font-size:1.15rem;font-weight:600;color:var(--accent)">$${p.price.toFixed(2)}</div>
+      </div>
+    </div>
+    ${(canDHL||canFedEx)?`
+    <div>
+      <div style="font-size:10px;font-weight:600;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Choose Carrier</div>
+      <div class="carrier-btns">
+        ${canDHL?`<button class="btn btn-sm ${mCarrier==='DHL'?'btn-primary':'btn-ghost'}" onclick="selCarrier('DHL',${p.id})"><span class="carrier-tag dhl-tag">DHL</span> Express</button>`:''}
+        ${canFedEx?`<button class="btn btn-sm ${mCarrier==='FedEx'?'btn-primary':'btn-ghost'}" onclick="selCarrier('FedEx',${p.id})"><span class="carrier-tag fedex-tag">FedEx</span></button>`:''}
+      </div>
+    </div>
+    <div>
+      <div style="font-size:10px;font-weight:600;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em">Shipping Service</div>
+      <div class="shipping-options">${opts}</div>
+    </div>`:''}
+    <div class="qty-row">
+      <span style="font-size:12px;color:var(--muted);font-weight:500">Quantity</span>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="chgQty(-1,${p.id})">−</button>
+        <span class="qty-val">${mQty}</span>
+        <button class="qty-btn" onclick="chgQty(1,${p.id})">+</button>
+      </div>
+    </div>
+    <div class="total-row">
+      <span style="font-size:13px;color:var(--muted)">Total incl. shipping</span>
+      <span style="font-weight:700;font-size:1.05rem">$${total}</span>
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:12px;font-size:.95rem" onclick="addToCart(${p.id})">Add to Cart</button>`;
+}
+
+function selCarrier(c,id){ mCarrier=c; mShipOpt=SHIPPING[c][0].name; renderModal(products.find(x=>x.id===id)); }
+function selShipOpt(n){ mShipOpt=n; renderModal(products.find(x=>x.id===mPid)); }
+function chgQty(d,id){ mQty=Math.max(1,mQty+d); renderModal(products.find(x=>x.id===id)); }
+
+// ═══ CART ═══
+function addToCart(id){
+  const p=products.find(x=>x.id===id);
+  const shipPrice=SHIPPING[mCarrier].find(x=>x.name===mShipOpt)?.price||0;
+  cart.push({product:p,qty:mQty,carrier:mCarrier,ship:mShipOpt,shipPrice});
+  closeModal(); updateCartUI();
+  document.getElementById('cartSidebar').classList.add('open');
+}
+function removeCart(i){ cart.splice(i,1); updateCartUI(); }
+function toggleCart(){ document.getElementById('cartSidebar').classList.toggle('open'); }
+
+function updateCartUI(){
+  const count=cart.reduce((a,c)=>a+c.qty,0);
+  document.getElementById('cartCount').textContent=count;
+  const total=cart.reduce((a,c)=>a+(c.product.price*c.qty+c.shipPrice),0);
+  document.getElementById('cartTotal').textContent='$'+total.toFixed(2);
+  const div=document.getElementById('cartItemsDiv');
+  if(!cart.length){ div.innerHTML='<div class="empty-cart"><div>🛒</div>Your cart is empty</div>'; return; }
+  div.innerHTML=cart.map((c,i)=>`
+    <div class="cart-item">
+      <div class="cart-item-emoji">${c.product.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${c.product.name}</div>
+        <div class="cart-item-sub"><span class="carrier-tag ${c.carrier==='DHL'?'dhl-tag':'fedex-tag'}">${c.carrier}</span> ${c.ship} · ×${c.qty}</div>
+        <div class="cart-item-price">$${(c.product.price*c.qty+c.shipPrice).toFixed(2)}</div>
+      </div>
+      <button onclick="removeCart(${i})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:0 4px">×</button>
+    </div>`).join('');
+}
+
+function checkout(){
+  if(!cart.length){ alert('Your cart is empty!'); return; }
+  const statuses=['Pending','Processing'];
+  cart.forEach(c=>{
+    const st=statuses[Math.floor(Math.random()*statuses.length)];
+    const o={id:'#MF-'+nextId++,product:c.product.name,emoji:c.product.emoji,price:+(c.product.price*c.qty+c.shipPrice).toFixed(2),qty:c.qty,carrier:c.carrier,ship:c.ship,status:st,buyer:'You',vendor:c.product.vendor,vendorId:c.product.vendorId,track:genTrack(c.carrier)};
+    orders.push(o);
+    applyVendorStats(c.product.vendorId,o);
+    pushStream(o,`<strong>New order</strong> ${o.id} placed via <strong>${o.carrier}</strong> for ${o.emoji} ${o.product}`);
+  });
+  cart=[]; updateCartUI(); toggleCart();
+  renderVendorDash(); renderOrdersList(); updateGodView();
+  alert('✅ Order placed successfully! Check "My Orders" to track.');
+}
+
+// ═══ ORDERS ═══
+function renderOrdersList(){
+  const mine=orders.filter(o=>o.buyer==='You');
+  const div=document.getElementById('ordersList');
+  if(!mine.length){ div.innerHTML='<p style="color:var(--muted);font-size:14px">No orders yet. Start shopping!</p>'; return; }
+  const pctMap={Pending:15,Processing:35,Shipped:60,'Out for Delivery':85,Delivered:100};
+  div.innerHTML=mine.map(o=>`
+    <div class="order-card">
+      <div class="order-emoji">${o.emoji}</div>
+      <div style="flex:1">
+        <div class="order-id">${o.id}</div>
+        <div class="order-name">${o.product} × ${o.qty}</div>
+        <div class="order-track"><span class="carrier-tag ${o.carrier==='DHL'?'dhl-tag':'fedex-tag'}">${o.carrier}</span><span>${o.track}</span></div>
+        <div class="track-bar"><div class="track-fill" style="width:${pctMap[o.status]||15}%"></div></div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <span class="badge ${o.status==='Delivered'?'badge-green':o.status==='Pending'?'badge-amber':'badge-green'}">${o.status}</span>
+        <div style="font-size:13px;font-weight:600;color:var(--accent);margin-top:6px">$${o.price.toFixed(2)}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ═══ VENDOR ═══
+function renderVendorDash(){
+  const mine=orders.filter(o=>o.vendorId==='v1');
+  const rev=mine.reduce((a,o)=>a+o.price,0);
+  const dhl=mine.filter(o=>o.carrier==='DHL').length;
+  const fedex=mine.filter(o=>o.carrier==='FedEx').length;
+  document.getElementById('vRev').textContent='$'+rev.toFixed(0);
+  document.getElementById('vOrd').textContent=mine.length;
+  document.getElementById('vProd').textContent=products.filter(p=>p.vendorId==='v1').length;
+  document.getElementById('vSplit').textContent=dhl+' / '+fedex;
+  renderVTable('vDashTable', mine.slice(-8).reverse());
+}
+
+function renderVTable(elId, list){
+  const el=document.getElementById(elId);
+  if(!list.length){ el.innerHTML='<div style="padding:1.5rem;color:var(--muted);font-size:13px">No orders yet.</div>'; return; }
+  el.innerHTML=`<div class="vtable-cols"><span>Order ID</span><span>Product</span><span>Qty</span><span>Carrier</span><span>Status</span><span>Amount</span></div>`+
+  list.map(o=>`<div class="vtable-row">
+    <span class="monospace">${o.id}</span>
+    <span>${o.emoji} ${o.product}</span>
+    <span>${o.qty}</span>
+    <span><span class="carrier-tag ${o.carrier==='DHL'?'dhl-tag':'fedex-tag'}">${o.carrier}</span></span>
+    <span><span class="badge ${o.status==='Delivered'?'badge-green':o.status==='Pending'?'badge-amber':'badge-green'}">${o.status}</span></span>
+    <span style="font-weight:600;color:var(--accent)">$${o.price.toFixed(2)}</span>
+  </div>`).join('');
+}
+
+function renderVendorProductList(){
+  const mine=products.filter(p=>p.vendorId==='v1');
+  document.getElementById('vProductList').innerHTML=mine.map(p=>`
+    <div class="order-card" style="margin-bottom:.75rem">
+      <div class="order-emoji">${p.emoji}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600">${p.name}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${p.category} · Stock: ${p.stock}</div>
+        <div style="margin-top:4px;display:flex;gap:4px">
+          ${p.shipping==='Both'||p.shipping.includes('DHL')?'<span class="carrier-tag dhl-tag">DHL</span>':''}
+          ${p.shipping==='Both'||p.shipping.includes('FedEx')?'<span class="carrier-tag fedex-tag">FedEx</span>':''}
+        </div>
+      </div>
+      <span style="font-weight:600;color:var(--accent)">$${p.price.toFixed(2)}</span>
+    </div>`).join('');
+}
+
+function addProduct(){
+  const name=document.getElementById('pName').value.trim();
+  const price=parseFloat(document.getElementById('pPrice').value);
+  if(!name||!price){ alert('Please fill in product name and price.'); return; }
+  const p={id:products.length+200,name,price,emoji:document.getElementById('pEmoji').value||'📦',vendor:'TechNova',vendorId:'v1',category:document.getElementById('pCat').value,stock:parseInt(document.getElementById('pStock').value)||0,shipping:document.getElementById('pShipping').value};
+  products.push(p);
+  renderProducts(products);
+  renderVendorProductList();
+  document.getElementById('vProd').textContent=products.filter(x=>x.vendorId==='v1').length;
+  ['pName','pPrice','pEmoji','pStock'].forEach(id=>document.getElementById(id).value='');
+  alert('✅ Product "'+name+'" added successfully!');
+}
+
+// ═══ GOD VIEW ═══
+function updateGodView(){
+  const gmv=orders.reduce((a,o)=>a+o.price,0);
+  document.getElementById('gGMV').textContent='$'+gmv.toFixed(0);
+  document.getElementById('gOrders').textContent=orders.length;
+  document.getElementById('gBuyers').textContent=new Set(orders.map(o=>o.buyer)).size;
+  document.getElementById('gDHL').textContent=orders.filter(o=>o.carrier==='DHL').length;
+  document.getElementById('gFedEx').textContent=orders.filter(o=>o.carrier==='FedEx').length;
+  renderGodVendors();
+  renderGodOrders('all');
+}
+
+function renderGodVendors(){
+  document.querySelector('#godVendorTable tbody').innerHTML=vendors.map(v=>`<tr>
+    <td style="font-weight:600">${v.name}</td>
+    <td>${v.orders}</td>
+    <td style="color:var(--accent)">$${v.rev.toFixed(0)}</td>
+    <td><span class="carrier-tag dhl-tag">${v.dhl}</span> <span class="carrier-tag fedex-tag">${v.fedex}</span></td>
+    <td><span class="risk-bar"><span class="risk-fill" style="width:${v.risk}%;background:${v.risk<15?'var(--green)':v.risk<30?'var(--amber)':'var(--red)'}"></span></span> <span style="font-size:10px;color:var(--muted)">${v.risk}%</span></td>
+  </tr>`).join('');
+}
+
+function renderGodOrders(filter){
+  let list=orders;
+  if(filter==='DHL'||filter==='FedEx') list=orders.filter(o=>o.carrier===filter);
+  else if(filter!=='all') list=orders.filter(o=>o.status===filter);
+  document.querySelector('#godOrdersTable tbody').innerHTML=list.length?list.map(o=>`<tr>
+    <td class="monospace">${o.id}</td>
+    <td>${o.buyer}</td>
+    <td>${o.emoji} ${o.product}</td>
+    <td>${o.vendor}</td>
+    <td><span class="carrier-tag ${o.carrier==='DHL'?'dhl-tag':'fedex-tag'}">${o.carrier}</span></td>
+    <td style="font-size:11px;color:var(--muted)">${o.ship}</td>
+    <td><span class="badge ${o.status==='Delivered'?'badge-green':o.status==='Pending'?'badge-amber':'badge-green'}">${o.status}</span></td>
+    <td style="color:var(--accent);font-weight:600">$${o.price.toFixed(2)}</td>
+    <td class="monospace">${o.track}</td>
+  </tr>`).join(''):'<tr><td colspan="9" style="text-align:center;padding:1.5rem;color:var(--muted)">No orders match this filter.</td></tr>';
+}
+
+function godFilterOrders(el,f){
+  document.querySelectorAll('#godFilterBar .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active'); renderGodOrders(f);
+}
+
+// ═══ LIVE STREAM ═══
+const streamTpls=[
+  o=>`<strong>${o.buyer}</strong> placed ${o.id} — ${o.emoji} ${o.product} via <strong>${o.carrier}</strong>`,
+  o=>`${o.carrier} picked up shipment <strong>${o.track}</strong> from ${o.vendor}`,
+  o=>`Tracking update: <strong>${o.track}</strong> — In Transit to ${o.buyer}`,
+  o=>`Order ${o.id} status → <strong>Processing</strong> by ${o.vendor}`,
+  o=>`${o.carrier} delivery attempt for <strong>${o.track}</strong>`,
+];
+
+function pushStream(o, msg){
+  const box=document.getElementById('shipmentStream');
+  if(box.querySelector('div[style*="text-align:center"]')) box.innerHTML='';
+  const d=document.createElement('div');
+  d.className=`stream-item ${o.carrier.toLowerCase()}`;
+  d.innerHTML=`<div class="stream-time">${new Date().toLocaleTimeString()}</div><div class="stream-text">${msg}</div>`;
+  box.insertBefore(d,box.firstChild);
+  requestAnimationFrame(()=>d.classList.add('show'));
+  if(box.children.length>18)box.lastChild.remove();
+}
+
+function liveStreamTick(){
+  if(!orders.length)return;
+  const o=orders[Math.floor(Math.random()*orders.length)];
+  const msg=streamTpls[Math.floor(Math.random()*streamTpls.length)](o);
+  pushStream(o,msg);
+}
+
+// ═══ NAV ═══
+function switchView(v,btn){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  if(v==='god'){ updateGodView(); }
+}
+
+function buyerTab(el,tab){
+  document.querySelectorAll('.buyer-tabs .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('shopPane').style.display=tab==='shop'?'block':'none';
+  document.getElementById('ordersPane').style.display=tab==='orders'?'block':'none';
+  if(tab==='orders')renderOrdersList();
+}
+
+function vendorTab(el,id){
+  document.querySelectorAll('.vendor-nav-item').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  ['vdash','vorders','vproducts','vshipping'].forEach(x=>document.getElementById(x).style.display='none');
+  document.getElementById(id).style.display='block';
+  if(id==='vorders') renderVTable('vAllOrders', orders.filter(o=>o.vendorId==='v1'));
+  if(id==='vdash') renderVendorDash();
+}
+
+init();
+</script>
+</body>
+</html>
